@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bowel Cancer Screening Decision Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Using a font similar to the reference website for a consistent feel */
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        /* Custom styles to match the website's color scheme */
+        .primary-teal {
+            background-color: #38bdf8; /* A light blue/teal similar to the site */
+        }
+        .primary-teal-hover:hover {
+            background-color: #0ea5e9;
+        }
+        .primary-teal-text {
+            color: #38bdf8;
+        }
+        .primary-teal-border {
+            border-color: #38bdf8;
+        }
+        .primary-teal-focus:focus {
+            --tw-ring-color: #38bdf8;
+            border-color: #38bdf8;
+        }
+        .bg-teal-subtle {
+            background-color: #f0f9ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-3xl mx-auto p-6 md:p-8 my-10 bg-white rounded-2xl shadow-lg relative overflow-hidden">
+
+        <div class="relative z-10"> <!-- Content wrapper -->
+            <!-- Header Section -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Bowel Cancer Screening Aid</h1>
+                <p class="mt-2 text-gray-600">Answer the questions below to understand your risk category based on Australian guidelines.</p>
+            </div>
+
+            <!-- Form for User Input -->
+            <form id="riskForm" class="space-y-6">
+
+                <!-- Error Message Display -->
+                <div id="errorMessage" class="hidden p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg"></div>
+
+                <div>
+                    <label for="patientAge" class="block text-lg font-medium text-gray-700 mb-2">1. What is your current age?</label>
+                    <input type="number" id="patientAge" name="patientAge" class="w-full p-3 border border-gray-300 rounded-lg primary-teal-focus" placeholder="e.g., 52" required>
+                </div>
+
+                <div>
+                    <label for="numFirstDegree" class="block text-lg font-medium text-gray-700 mb-2">2. How many of your <strong class="font-semibold">first-degree relatives</strong> (parents, siblings, children) have had bowel cancer?</label>
+                    <select id="numFirstDegree" name="numFirstDegree" class="w-full p-3 border border-gray-300 rounded-lg primary-teal-focus bg-white">
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3 or more</option>
+                    </select>
+                </div>
+                
+                <!-- This question is shown conditionally -->
+                <div id="firstDegreeAgeQuestion" class="hidden space-y-2 p-4 bg-gray-50 rounded-lg">
+                     <p class="block text-lg font-medium text-gray-700">3. Was any first-degree relative diagnosed <strong class="font-semibold">before</strong> age 55?</p>
+                     <div class="flex items-center space-x-4">
+                         <label class="flex items-center space-x-2 cursor-pointer">
+                             <input type="radio" name="anyFirstUnder55" value="yes" class="h-4 w-4 primary-teal-focus text-sky-500">
+                             <span>Yes</span>
+                         </label>
+                         <label class="flex items-center space-x-2 cursor-pointer">
+                             <input type="radio" name="anyFirstUnder55" value="no" class="h-4 w-4 primary-teal-focus text-sky-500">
+                             <span>No</span>
+                         </label>
+                     </div>
+                </div>
+
+                <div>
+                    <label for="numSecondDegree" class="block text-lg font-medium text-gray-700 mb-2">4. How many of your <strong class="font-semibold">second-degree relatives</strong> (grandparents, aunts, uncles) have had bowel cancer?</label>
+                    <select id="numSecondDegree" name="numSecondDegree" class="w-full p-3 border border-gray-300 rounded-lg primary-teal-focus bg-white">
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3 or more</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full primary-teal primary-teal-hover text-white font-bold py-3 px-4 rounded-lg transition duration-300 text-lg">
+                    Calculate My Risk
+                </button>
+            </form>
+
+            <!-- Result Section -->
+            <div id="result" class="hidden mt-8 p-6 border-l-8 primary-teal-border bg-teal-subtle rounded-r-lg">
+                <h2 id="riskCategory" class="text-2xl font-bold text-gray-800"></h2>
+                <p id="recommendation" class="mt-3 text-gray-700 text-base leading-relaxed"></p>
+                <p class="mt-4 text-sm text-gray-500 italic">
+                    <strong>Disclaimer:</strong> This tool provides general guidance based on Australian national guidelines and is not a substitute for professional medical advice. Please discuss these results with your GP to determine the most appropriate screening plan for you.
+                </p>
+            </div>
+
+            <!-- Footer Watermark -->
+            <div class="text-center mt-8 pt-4 border-t border-gray-200">
+                <p class="text-xs text-gray-500">
+                    This tool was created by: 
+                    <a href="https://thesamagp.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:underline">
+                        The Sama GP
+                    </a>
+                </p>
+            </div>
+
+        </div> <!-- End Content wrapper -->
+    </div>
+
+    <script>
+        const form = document.getElementById('riskForm');
+        const firstDegreeSelect = document.getElementById('numFirstDegree');
+        const firstDegreeAgeQuestion = document.getElementById('firstDegreeAgeQuestion');
+        const resultDiv = document.getElementById('result');
+        const riskCategoryEl = document.getElementById('riskCategory');
+        const recommendationEl = document.getElementById('recommendation');
+        const errorMessageEl = document.getElementById('errorMessage');
+
+        function showError(message) {
+            errorMessageEl.textContent = message;
+            errorMessageEl.classList.remove('hidden');
+        }
+
+        function hideError() {
+            if (!errorMessageEl.classList.contains('hidden')) {
+                errorMessageEl.classList.add('hidden');
+            }
+        }
+
+        // Show/hide the age question based on the number of first-degree relatives
+        firstDegreeSelect.addEventListener('change', (e) => {
+            if (parseInt(e.target.value, 10) > 0) {
+                firstDegreeAgeQuestion.classList.remove('hidden');
+            } else {
+                firstDegreeAgeQuestion.classList.add('hidden');
+                // Reset radio buttons if hidden
+                const radios = document.querySelectorAll('input[name="anyFirstUnder55"]');
+                radios.forEach(radio => radio.checked = false);
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            hideError();
+
+            // Get values from the form
+            const patientAge = parseInt(document.getElementById('patientAge').value, 10);
+            const numFirstDegree = parseInt(document.getElementById('numFirstDegree').value, 10);
+            const numSecondDegree = parseInt(document.getElementById('numSecondDegree').value, 10);
+            const anyFirstUnder55Radio = document.querySelector('input[name="anyFirstUnder55"]:checked');
+            
+            // Basic validation
+            if (isNaN(patientAge)) {
+                showError("Please enter your age.");
+                resultDiv.classList.add('hidden'); // Hide old results
+                return;
+            }
+             if (numFirstDegree > 0 && !anyFirstUnder55Radio) {
+                showError("Please answer question 3 about the age of diagnosis for your first-degree relative(s).");
+                resultDiv.classList.add('hidden'); // Hide old results
+                return;
+            }
+            
+            const anyFirstUnder55 = anyFirstUnder55Radio ? anyFirstUnder55Radio.value === 'yes' : false;
+
+            const { category, recommendation } = getRiskProfile(patientAge, numFirstDegree, anyFirstUnder55, numSecondDegree);
+
+            // Display the results
+            riskCategoryEl.textContent = category;
+            recommendationEl.textContent = recommendation;
+            resultDiv.classList.remove('hidden');
+        });
+
+        // --- Logic based on provided study notes ---
+
+        function getRiskProfile(patientAge, numFirst, anyFirstUnder55, numSecond) {
+            const totalRelatives = numFirst + numSecond;
+
+            // Category 3 Check: High Risk
+            if (numFirst >= 3 || (totalRelatives >= 3 && anyFirstUnder55)) {
+                return {
+                    category: "Category 3: High Risk",
+                    recommendation: getRecommendationText("Category 3", patientAge)
+                };
+            }
+
+            // Category 2 Check: Moderately Increased Risk
+            if ((numFirst === 1 && anyFirstUnder55) || numFirst === 2) {
+                return {
+                    category: "Category 2: Moderately Increased Risk",
+                    recommendation: getRecommendationText("Category 2", patientAge)
+                };
+            }
+
+            // Category 1: Near Average Risk (all other cases)
+            const isWeakFHx = (numFirst === 1 && !anyFirstUnder55);
+            return {
+                category: "Category 1: Near Average Risk",
+                recommendation: getRecommendationText("Category 1", patientAge, isWeakFHx)
+            };
+        }
+
+        function getRecommendationText(category, age, isWeakFHx = false) {
+            let rec = "";
+            if (category === "Category 1") {
+                const startAge = isWeakFHx ? 45 : 50;
+                if (age < startAge) {
+                    rec = `Based on your risk, screening with a biennial immunochemical Faecal Occult Blood Test (iFOBT) is recommended to begin at age ${startAge}.`;
+                } else if (age >= startAge && age <= 74) {
+                    rec = "You should participate in biennial immunochemical Faecal Occult Blood Test (iFOBT) screening.";
+                    if (isWeakFHx && age < 50) {
+                        rec += " Because you have a first-degree relative diagnosed at age 55 or older, it's recommended you start this screening from age 45 rather than 50.";
+                    }
+                } else { // age > 74
+                    rec = "The optimal age to stop screening is not known. You should discuss this with your GP.";
+                }
+            } else if (category === "Category 2") {
+                if (age < 40) {
+                    rec = "Based on your risk, screening should begin at age 40 with a biennial iFOBT, followed by a colonoscopy every 5 years from age 50.";
+                } else if (age >= 40 && age <= 49) {
+                    rec = "You should begin biennial iFOBT screening now. At age 50, you should transition to a colonoscopy every 5 years.";
+                } else if (age >= 50 && age <= 74) {
+                    rec = "At your age and risk level, the recommendation is to have a colonoscopy every 5 years until age 74.";
+                } else { // age > 74
+                    rec = "The optimal age to stop screening is not known. You should discuss this with your GP.";
+                }
+            } else if (category === "Category 3") {
+                if (age < 35) {
+                    rec = "Based on your risk, screening should begin at age 35 with a biennial iFOBT, followed by a colonoscopy every 5 years from age 45.";
+                } else if (age >= 35 && age <= 44) {
+                    rec = "You should begin biennial iFOBT screening now. At age 45, you should transition to a colonoscopy every 5 years.";
+                } else if (age >= 45 && age <= 74) {
+                    rec = "At your age and risk level, the recommendation is to have a colonoscopy every 5 years until age 74.";
+                } else { // age > 74
+                    rec = "The optimal age to stop screening is not known. You should discuss this with your GP.";
+                }
+            }
+            return rec;
+        }
+    </script>
+</body>
+</html>
